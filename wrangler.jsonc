@@ -1,5 +1,9 @@
 {
   "name": "christmas-tree",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "main": "src/worker.js",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "christmas-tree-db", "database_id": "d939aa7f-e793-47b9-bd17-5d1506db410d" }
+  ]
 }
