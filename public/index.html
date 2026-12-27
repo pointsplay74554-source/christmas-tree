@@ -2,7 +2,9 @@
 <html lang="ar">
 <head>
 <meta charset="utf-8">
-<title>شجرة رسايلي</title>
+<title>شجرة رسايلي 🎄</title>
+<meta property="og:title" content="🎄 ابعتلي رسالة على شجرتي">
+<meta property="og:description" content="رسالتك هتتفتح الساعة 12 ليلة رأس السنة ✨">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -34,3 +36,490 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 dialog{margin:auto auto 0;width:min(100%,440px);max-width:100%;max-height:92%;border:0;border-radius:30px 30px 0 0;padding:40px 22px 24px;background:radial-gradient(circle at 50% 0,#fffaf0,#f1e2bd);color:#3b2a1a;text-align:center;box-shadow:0 -10px 50px #ffb23a55}
 dialog[open]{animation:up .45s cubic-bezier(.2,1.3,.4,1)}
 dialog::backdrop{background:#020617b3;backdrop-filter:blur(4px)}
+dialog::before{content:'✦';display:grid;place-items:center;width:56px;height:56px;margin:-26px auto 6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0455f,#7d0b20);color:#ffd9a0;font-size:24px;box-shadow:0 4px 12px #0005}
+input:focus,textarea:focus{outline:0;border-bottom:2px solid #8d0f26}
+dialog h2{color:#8d0f26;margin-bottom:8px}
+input:not([type=checkbox]),textarea{width:100%;margin-top:8px;padding:0 8px;border:0;background:transparent;color:#3b2a1a;font:18px/32px Tajawal,sans-serif;border-bottom:1px dashed #a9884e}
+textarea{border:0;resize:none;background:repeating-linear-gradient(#0000 0 31px,#c9a86a88 31px 32px)}
+#colors{display:flex;justify-content:center;gap:12px;margin-top:14px}
+#colors button{width:34px;height:34px;padding:0;border:2px solid #fff;border-radius:50%}
+#colors .on{outline:3px solid #8d0f26;scale:1.15}
+label{display:flex;justify-content:center;align-items:center;gap:10px;margin:14px 0}
+input[type=checkbox]{appearance:none;width:46px;height:26px;border-radius:20px;background:#cbbd9c;position:relative}
+input[type=checkbox]::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.25s}
+input:checked{background:#a3152f!important}
+input:checked::after{right:23px!important}
+dialog button{color:#3b2a1a;background:transparent;border-color:#3b2a1a33;margin-top:6px}
+#save{width:100%}
+#text{font:700 24px/1.9 'Aref Ruqaa',serif;margin:10px 0 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+#big{position:fixed;z-index:3;inset:0;display:grid;place-items:center;font:700 clamp(60px,22vw,200px) 'Aref Ruqaa',serif;color:#ffd37a;text-shadow:0 0 40px #ff9d00;pointer-events:none}
+#toast{position:fixed;z-index:4;top:46%;left:50%;translate:-50% 20px;width:max-content;padding:12px 22px;border-radius:30px;background:#ffd37a;color:#1a1300;font-weight:700;opacity:0;pointer-events:none;transition:.4s}
+#toast.show{opacity:1;translate:-50% 0}
+#intro{position:fixed;z-index:10;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:radial-gradient(circle,#13285ce6,#020617 75%);transition:opacity 1s,visibility 1s}
+#intro.gone{opacity:0;visibility:hidden}
+#enter{padding:14px 44px}
+.row{flex-wrap:wrap}
+.row button,.row a{flex:1 0 22%}
+.row a{display:grid;justify-items:center;gap:2px;padding:8px 2px;font:700 12px Tajawal,sans-serif;color:#fff6e0;text-decoration:none;background:#13285ccc;border:1px solid #ffd37a44;border-radius:18px}
+#view::backdrop{background:#02061755;backdrop-filter:none}
+#qrimg{display:block;width:220px;margin:12px auto;border-radius:16px;image-rendering:pixelated}
+@keyframes shine{to{background-position:-220% 0}}
+@keyframes sweep{60%,100%{translate:100% 0}}
+@keyframes drift{to{translate:18% 8%;rotate:6deg}}
+@keyframes up{from{translate:0 100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+#test{display:none!important}
+</style>
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<div id="app" dir="rtl">
+  <canvas id="scene"></canvas>
+  <header>
+    <h1 id="title">شجرة رسايلي</h1>
+    <p id="sub">الرسايل تتفتح أول ما 2027 تبدأ</p>
+    <div id="count"></div>
+    <div id="chip">على الشجرة <b id="num">3</b> رسايل</div>
+  </header>
+  <div id="big"></div>
+  <div id="toast">رسالتك طارت للشجرة ✨</div>
+  <nav>
+    <button class="main" id="copy" hidden style="width:100%">انسخ لينك شجرتي</button>
+    <button class="main" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg> ابعت رسالة</button>
+    <div class="row">
+      <button id="test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 6 6 3-6 3-2 6-2-6-6-3 6-3z"/></svg>جرّب الفتح</button>
+      <button id="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-3-3 3 3 0 013 3zm11-2a3 3 0 11-3-3 3 3 0 013 3z"/></svg>مزيكا</button>
+      <button id="story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 16l5-5 5 5 2-2 4 4"/></svg>ستوري</button>
+      <button id="mine" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 8h-3l5 7H4l5-7H6zM12 18v3"/></svg>شجرتك</button>
+      <button id="qrbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 20v.1"/></svg>شارك</button>
+      <a id="remind" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>فكرني 12</a>
+    </div>
+  </nav>
+  <dialog id="qr"><h2>ابعتلي رسالة</h2><img id="qrimg" alt="QR code"><p>امسح الكود وسيب رسالتك على شجرتي</p><button class="main" id="share">ابعت اللينك</button> <button id="myurl" hidden>لينكي السري</button> <button id="qrclose">قفل</button></dialog>
+  <dialog id="done"><h2>شجرتك جاهزة 🎄</h2><p>انسخ اللينك وابعته لصحابك</p><input id="link" readonly dir="ltr"><button class="main" id="copy2" style="width:100%">انسخ اللينك</button><button id="secret2">انسخ لينكي السري (ليا أنا بس)</button><button onclick="this.closest('dialog').close()">قفل</button></dialog>
+  <dialog id="ask"><h2>رسالتك وصلت ✨</h2><p>عايز تعمل شجرة ليك إنت كمان؟</p><button class="main" id="yes" style="width:100%">أيوه، اعمل شجرتي</button><button onclick="this.closest('dialog').close()">لا، بعدين</button></dialog>
+  <div id="intro"><h2>شجرة رسايلي</h2><p>في رسايل مستنياك لحد الساعة 12</p><button class="main" id="enter">ادخل</button></div>
+  <dialog id="form">
+    <h2>رسالتك لصاحب الشجرة</h2>
+    <input id="name" placeholder="اسمك" maxlength="20">
+    <textarea id="wish" placeholder="اكتب رسالتك" maxlength="200" rows="4"></textarea>
+    <div id="colors"></div>
+    <label><input type="checkbox" id="anon"> ابعتها من مجهول</label>
+    <button class="main" id="save">علّقها</button>
+    <button id="cancel">إلغاء</button>
+  </dialog>
+  <dialog id="view">
+    <h2 id="who"></h2>
+    <p id="text"></p>
+    <button id="edit">عدّل</button>
+    <button id="del">امسح</button>
+    <button class="main" id="close">قفل</button>
+  </dialog>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const R = Math.random;
+let target = new Date(2027, 0, 1).getTime(); // 12 بليل بتوقيت جهاز الزائر
+let opened = false, editing = null, color = '#ff3b5c', ctx, timer;
+
+const renderer = new THREE.WebGLRenderer({canvas: $('scene'), antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#071330');
+const camera = new THREE.PerspectiveCamera(50, 1, .1, 200);
+let dist = 21, fly = 40, flying = false;
+const tree = new THREE.Group(); scene.add(tree);
+scene.add(new THREE.AmbientLight(0xffffff, .55));
+const lamp = new THREE.PointLight(0xffd9a0, 1.1); lamp.position.set(6, 8, 10); scene.add(lamp);
+
+// نقطة منورة ناعمة
+const c = document.createElement('canvas'); c.width = c.height = 64;
+const g = c.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32);
+gr.addColorStop(0,'#fff'); gr.addColorStop(.3,'#fffc'); gr.addColorStop(1,'#fff0');
+g.fillStyle = gr; g.fillRect(0,0,64,64);
+const dot = new THREE.CanvasTexture(c);
+
+function points(n, size, make, parent = scene) {
+  const p = [], col = [];
+  for (let i = 0; i < n; i++) {
+    const [x, y, z, k] = make(i), cl = new THREE.Color(k);
+    p.push(x, y, z); col.push(cl.r, cl.g, cl.b);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const mat = new THREE.PointsMaterial({size, map: dot, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending});
+  const obj = new THREE.Points(geo, mat); parent.add(obj); return obj;
+}
+const radius = y => (5 - y) * .43;
+// الشجرة: فروع وإبر حقيقية
+scene.fog = new THREE.Fog('#071330', 24, 55);
+const needles = new THREE.InstancedMesh(new THREE.ConeGeometry(.032, .42, 3), new THREE.MeshLambertMaterial(), 30000);
+const d = new THREE.Object3D(), up = new THREE.Vector3(0,1,0), shade = new THREE.Color();
+let n = 0;
+for (let k = 0; k < 11; k++) { // طبقات
+  const f = k/10, y0 = -3.7 + f*7.9, br = Math.round(19 - f*9);
+  for (let b = 0; b < br; b++) {
+    const a = b/br*6.283 + k*.7 + (R()-.5)*.2, L = (4.1*(1-f) + .55) * (.85 + R()*.25);
+    for (let j = 0; j < 80 + L*24 && n < 30000; j++) {
+      const t = R(), side = (R()-.5) * ((1-t)*.7 + .2), snowy = t > .7 && R() < .35;
+      const droop = (-1.15*t + .55*t*t*t) * (.35 + L*.18); // الطرف بيلف لفوق
+      d.position.set(Math.cos(a)*L*t - Math.sin(a)*side, y0 + droop + (R()-.5)*.14 + (snowy ? .09 : 0), Math.sin(a)*L*t + Math.cos(a)*side);
+      d.quaternion.setFromUnitVectors(up, new THREE.Vector3(Math.cos(a) + (R()-.5)*1.8, R()*.9-.3, Math.sin(a) + (R()-.5)*1.8).normalize());
+      d.updateMatrix(); needles.setMatrixAt(n, d.matrix);
+      needles.setColorAt(n++, shade.set(snowy ? '#cfdde6' : ['#163a2c','#1f5039','#2b6347','#123024'][R()*4|0]));
+    }
+  }
+}
+needles.count = n; tree.add(needles);
+
+const part = (geo, k, x, y, z, parent) => {
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({color: k})); m.position.set(x, y, z); parent.add(m); return m;
+};
+// القطر
+const rail = part(new THREE.TorusGeometry(5.2, .04, 6, 90), '#555b6e', 0, -5.76, 0, tree); rail.rotation.x = Math.PI/2;
+const cars = ['#8e2f3f','#b8975a','#2f4a6e','#2b6347'].map((k, i) => {
+  const car = new THREE.Group(); tree.add(car);
+  part(new THREE.BoxGeometry(.5,.45,.85), k, 0, .38, 0, car);
+  if (!i) { part(new THREE.CylinderGeometry(.14,.1,.4,10), '#222', 0, .78, .22, car); part(new THREE.BoxGeometry(.52,.4,.35), k, 0, .8, -.22, car); }
+  [-.27,.27].forEach(x => [-.28,.28].forEach(z => part(new THREE.CylinderGeometry(.13,.13,.08,12), '#222', x, .13, z, car).rotation.z = Math.PI/2));
+  return car;
+});
+// رجل التلج
+const man = new THREE.Group(); man.position.set(-3, -5.8, 3.4); man.rotation.y = -.72; tree.add(man);
+[[.45,.4],[.3,.98],[.21,1.4]].forEach(([r, y]) => part(new THREE.SphereGeometry(r,20,20), '#eef4ff', 0, y, 0, man));
+part(new THREE.ConeGeometry(.05,.3,8), '#e8781e', 0, 1.4, .33, man).rotation.x = Math.PI/2;
+[-.08,.08].forEach(x => part(new THREE.SphereGeometry(.035,8,8), '#111', x, 1.48, .19, man));
+let wave = 0;
+const ball = new THREE.SphereGeometry(.2, 16, 16);
+for (let i = 0; i < 55; i++) {
+  const y = -4.3 + 8 * (1 - Math.sqrt(R())), a = i * 2.39996, r = radius(y) + .12;
+  const m = new THREE.Mesh(ball, new THREE.MeshStandardMaterial({color: ['#8e2f3f','#b8975a','#d8d2c4'][i%3], metalness: .55, roughness: .3}));
+  m.position.set(Math.cos(a)*r, y - .45, Math.sin(a)*r); tree.add(m);
+}
+const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.05, .4, 9.6, 10), new THREE.MeshLambertMaterial({color: '#5a3820'}));
+trunk.position.y = -1; tree.add(trunk);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(7, 48), new THREE.MeshLambertMaterial({color: '#7d93bd'}));
+ground.rotation.x = -Math.PI/2; ground.position.y = -5.8; tree.add(ground);
+const lights = ['#ffd9a0','#ffc27a','#fff0d0'].map(k => points(90, .3, () => {
+  const y = -4.6 + 9 * (1 - Math.sqrt(R())), a = R()*6.283, r = radius(y) + .12;
+  return [Math.cos(a)*r, y - .4, Math.sin(a)*r, k];
+}, tree));
+points(600, .2, i => {
+  const t = i/600, y = -4.6 + t*9, a = t*30, r = radius(y) + .3;
+  return [Math.cos(a)*r, y - .4 + Math.sin(t*120)*.12, Math.sin(a)*r, '#a8864a'];
+}, tree);
+points(500, .25, () => [R()*80-40, R()*50-15, -25-R()*20, '#bcd4ff']).material.fog = false;
+const snow = points(900, .16, () => [R()*30-15, R()*24-12, R()*20-10, '#ffffff']);
+const sh = new THREE.Shape();
+for (let i = 0; i < 10; i++) { const a = i*Math.PI/5 + Math.PI/2, r = i%2 ? .34 : .8; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a)*r, Math.sin(a)*r); }
+const star = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: .16, bevelSize: .05, bevelThickness: .05, bevelSegments: 2}), new THREE.MeshBasicMaterial({color: 0xffdf80}));
+star.geometry.center();
+const ring = points(150, .36, i => [Math.cos(i/150*6.283), 0, Math.sin(i/150*6.283), '#ffe9b0'], tree); ring.visible = false;
+star.position.y = 4.85; tree.add(star);
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({map: dot, color: 0xffc54d, blending: THREE.AdditiveBlending, depthWrite: false}));
+halo.scale.setScalar(4); halo.position.y = 4.85; tree.add(halo);
+['#7a2635','#2f4a6e','#9a7b43','#55406b','#7a2635'].forEach((k, i) => {
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1,.9,1), new THREE.MeshPhongMaterial({color: k}));
+  const a = i * 1.25; box.position.set(Math.cos(a)*3, -5.3, Math.sin(a)*3); box.rotation.y = a;
+  const tie = new THREE.Mesh(new THREE.BoxGeometry(1.04,.94,.16), new THREE.MeshPhongMaterial({color: '#ffe9b0'}));
+  box.add(tie); tree.add(box);
+});
+
+// الأمنيات
+const balls = [];
+const env = document.createElement('canvas'); env.width = 128; env.height = 88;
+const e2 = env.getContext('2d'); e2.fillStyle = '#fff'; e2.fillRect(0,0,128,88);
+e2.strokeStyle = '#555'; e2.lineWidth = 4; e2.strokeRect(2,2,124,84);
+e2.beginPath(); e2.moveTo(2,2); e2.lineTo(64,50); e2.lineTo(126,2); e2.stroke();
+e2.fillStyle = '#b0122e'; e2.beginPath(); e2.arc(64,50,11,0,7); e2.fill();
+const envTex = new THREE.CanvasTexture(env);
+function addBall(name, wish, col, secret, mine) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(.85, .58, .1), new THREE.MeshPhongMaterial({color: col, emissive: col, map: envTex, emissiveMap: envTex, emissiveIntensity: .45}));
+  const y = -4 + R() * 7, a = R() * 6.283, r = radius(y) + .6;
+  m.userData = {name, wish, secret, mine, home: new THREE.Vector3(Math.cos(a)*r, y, Math.sin(a)*r)};
+  m.position.set(0, -8, 12); m.rotation.y = m.userData.ry = Math.PI/2 - a;
+  tree.add(m); balls.push(m);
+}
+
+// ألعاب نارية
+const booms = [];
+function firework() {
+  const x = R()*14-7, y = R()*6+2, k = `hsl(${R()*360|0},100%,65%)`;
+  const obj = points(140, .35, () => [x, y, -3, k]);
+  const v = [...Array(140)].map(() => new THREE.Vector3(R()-.5, R()-.5, R()-.5).normalize().multiplyScalar(.08 + R()*.06));
+  booms.push({obj, v, life: 90});
+}
+function open() {
+  opened = true; $('sub').textContent = 'كل سنة وإنت طيب! دوس على أي ظرف';
+  $('big').textContent = '2027'; setTimeout(() => $('big').textContent = '', 4000);
+    let n = 0; const id = setInterval(() => { firework(); if (++n > 25) clearInterval(id); }, 300);
+}
+function tick() {
+  const left = Math.max(0, target - Date.now()), s = Math.ceil(left / 1000);
+  const parts = [[s/86400|0,'يوم'], [(s/3600|0)%24,'ساعة'], [(s/60|0)%60,'دقيقة'], [s%60,'ثانية']];
+  $('count').innerHTML = parts.map(([v,l]) => `<div><b>${v}</b>${l}</div>`).join('');
+  if (!opened && s <= 10 && s > 0) { $('big').textContent = s; note(880, .2); }
+  if (!opened && left === 0) open();
+}
+setInterval(tick, 250); tick();
+
+  $('colors').append(b);
+});
+function showForm(ball) {
+  editing = ball; const d = ball ? ball.userData : {};
+  $('name').value = d.name || ''; $('wish').value = d.wish || ''; $('anon').checked = d.name === 'مجهول'; 
+  $('form').showModal();
+}
+$('add').onclick = () => showForm(null);
+$('cancel').onclick = () => $('form').close();
+$('save').onclick = () => {
+  const name = $('anon').checked ? 'مجهول' : $('name').value.trim() || 'مجهول', wish = $('wish').value.trim(), secret = false;
+  if (!wish) return $('wish').focus();
+  if (editing) {
+    Object.assign(editing.userData, {name, wish, secret});
+    editing.material.color.set(color); editing.material.emissive.set(color);
+  } else addBall(name, wish, color, secret, true);
+  $('form').close(); $('mine').hidden = false;
+};
+let current;
+function showWish(ball) {
+  current = ball; const d = ball.userData;
+  const can = d.mine || opened;
+  $('who').textContent = d.name;
+  $('text').textContent = can ? d.wish : 'مقفولة لحد الساعة 12';
+  $('edit').hidden = $('del').hidden = !(d.mine && !opened);
+  $('view').showModal();
+}
+$('close').onclick = () => $('view').close();
+$('edit').onclick = () => { $('view').close(); color = '#' + current.material.color.getHexString(); showForm(current); };
+$('del').onclick = () => { tree.remove(current); balls.splice(balls.indexOf(current), 1); $('view').close(); };
+$('mine').onclick = () => {
+  const n = prompt('اسم شجرتك؟');
+  if (!n) return;
+  $('title').textContent = n;
+  balls.splice(0).forEach(b => tree.remove(b)); $('mine').hidden = true;
+};
+$('test').onclick = () => { opened = false; target = Date.now() + 10500; $('test').hidden = true; };
+
+// مزيكا أجراس هادية
+function note(f, len) {
+  if (!ctx) return;
+  const o = ctx.createOscillator(), v = ctx.createGain();
+  o.frequency.value = f; v.gain.setValueAtTime(.08, ctx.currentTime);
+  v.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + len);
+  o.connect(v).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + len);
+}
+$('music').onclick = () => {
+  ctx = ctx || new AudioContext(); ctx.resume();
+  if (timer) { clearInterval(timer); timer = null; return; }
+  const scale = [523, 587, 659, 784, 880, 1047];
+  timer = setInterval(() => note(scale[R()*6|0], 1.6), 550);
+};
+$('story').onclick = () => {
+  const src = $('scene'), out = document.createElement('canvas');
+  out.width = 1080; out.height = 1920;
+  const x = out.getContext('2d'), k = Math.max(1080/src.width, 1920/src.height) * .85;
+  x.fillStyle = '#071330'; x.fillRect(0,0,1080,1920);
+  x.drawImage(src, 540 - src.width*k/2, 1000 - src.height*k/2, src.width*k, src.height*k);
+  x.fillStyle = '#ffd37a'; x.textAlign = 'center'; x.direction = 'rtl';
+  x.font = '80px "Aref Ruqaa"'; x.fillText('سبت رسالة على الشجرة', 540, 180);
+  const a = document.createElement('a'); a.download = 'my-wish.png'; a.href = out.toDataURL(); a.click();
+};
+
+// لف وزووم واختيار
+let down = null, spin = 0, pinch = 0;
+const el = renderer.domElement, fingers = new Map(), ray = new THREE.Raycaster();
+const zoom = d => dist = Math.min(32, Math.max(10, dist + d));
+el.onpointerdown = e => { fingers.set(e.pointerId, e); down = {x: e.clientX, moved: 0, last: e.clientX}; };
+el.onpointermove = e => {
+  if (!fingers.has(e.pointerId)) return;
+  fingers.set(e.pointerId, e);
+  if (fingers.size === 2) {
+    const [a, b] = [...fingers.values()], d = Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY);
+    if (pinch) zoom((pinch - d) * .05);
+    pinch = d; down.moved = 99; return;
+  }
+  spin = (e.clientX - down.last) * .008; tree.rotation.y += spin;
+  down.last = e.clientX; down.moved = Math.max(down.moved, Math.abs(e.clientX - down.x));
+};
+el.onpointerup = el.onpointercancel = e => {
+  fingers.delete(e.pointerId); pinch = 0;
+  if (e.type !== 'pointerup' || !down || down.moved > 6) return;
+[1.5, 2.4, 3.3].forEach(z => { // الغزلان
+  part(cube(.25,.28,.55), '#8a5a35', 0, 0, z, santa); part(orb(.15), '#8a5a35', 0, .3, z+.34, santa);
+  [-.1,.1].forEach(x => { part(cube(.03,.28,.03), '#e8d3a0', x, .52, z+.32, santa); [-.18,.18].forEach(q => part(cube(.05,.3,.05), '#5a3820', x, -.28, z+q, santa)); });
+});
+const trail = points(50, .35, () => [0,-60,0,'#ffd97a']);
+const v3 = new THREE.Vector3(), one = new THREE.Vector3();
+let frame = 0;
+(function loop(t = 0) {
+  requestAnimationFrame(loop);
+  if (flying) fly *= .95;
+  camera.position.set(0, 3 + fly*.3, dist + fly); camera.lookAt(0, .8, 0);
+  cars.forEach((car, i) => { const a = t/2600 - i*.2; car.position.set(Math.cos(a)*5.2, -5.8, Math.sin(a)*5.2); car.rotation.y = -a; });
+  if (wave) {
+    const y = -5 + (t - wave)/220; ring.visible = y < 4.8;
+    if (ring.visible) { ring.position.y = y; ring.scale.set(radius(y) + .5, 1, radius(y) + .5); }
+    else { wave = 0; firework(); firework(); }
+  }
+  if (!fingers.size) { tree.rotation.y += .003 + spin; spin *= .94; }
+  lights.forEach((l, i) => l.material.opacity = .65 + .35*Math.sin(t/400 + i*2)); star.rotation.y = -tree.rotation.y + Math.sin(t/700)*.25; star.scale.setScalar(1 + Math.sin(t/300) * .15);
+  const p = snow.geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let y = p.getY(i) - .025;
+    p.setY(i, y < -12 ? 12 : y);
+  }
+  p.needsUpdate = true;
+  balls.forEach(b => {
+    const u = b.userData; let to = u.home, sc = 1, ry = u.ry;
+    if (u.fly) { // قدام الكاميرا
+      camera.getWorldDirection(v3).multiplyScalar(8).add(camera.position); v3.y += 1.1;
+      tree.updateMatrixWorld(); to = tree.worldToLocal(v3); sc = 2.6; ry = -tree.rotation.y;
+    }
+    b.position.lerp(to, u.fly ? .08 : .04); b.scale.lerp(one.setScalar(sc), .08); b.rotation.y = ry;
+  });
+  const sa = t/3500;
+  santa.position.set(Math.cos(sa)*6, 5.4 + Math.sin(t/600)*.35, Math.sin(sa)*6); santa.rotation.y = -sa; santa.updateMatrixWorld();
+  santa.localToWorld(v3.set((R()-.5)*.6, (R()-.5)*.6, -1));
+  const tp = trail.geometry.attributes.position; tp.setXYZ(frame++ % 50, v3.x, v3.y, v3.z); tp.needsUpdate = true;
+  for (let i = booms.length - 1; i >= 0; i--) {
+    const f = booms[i], q = f.obj.geometry.attributes.position;
+    f.v.forEach((v, j) => { v.y -= .0015; q.setXYZ(j, q.getX(j)+v.x, q.getY(j)+v.y, q.getZ(j)+v.z); });
+    q.needsUpdate = true; f.obj.material.opacity = --f.life / 90;
+    if (!f.life) { scene.remove(f.obj); f.obj.geometry.dispose(); f.obj.material.dispose(); booms.splice(i, 1); }
+  }
+  renderer.render(scene, camera);
+})();
+
+$('enter').onclick = () => { $('intro').classList.add('gone'); flying = true; $('music').click(); };
+$('music').addEventListener('click', () => $('music').classList.toggle('on'));
+$('save').addEventListener('click', () => {
+  if ($('form').open) return;
+  $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 2200);
+});
+setInterval(() => $('num').textContent = balls.length, 500);
+
+const SHARE_URL = location.href.split('#')[0].replace('&new=1', '');
+$('qrbtn').onclick = () => {
+  const qr = qrcode(0, 'M'); qr.addData(SHARE_URL); qr.make();
+  $('qrimg').src = qr.createDataURL(8, 24); $('qr').showModal();
+};
+$('qrclose').onclick = () => $('qr').close();
+$('remind').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&dates=20270101T000000/20270101T001000&text=' + encodeURIComponent('رسايل شجرتك اتفتحت') + '&details=' + encodeURIComponent(SHARE_URL);
+let queue = [], flyingBall = null;
+function nextLetter() {
+  if (flyingBall) flyingBall.userData.fly = false;
+  flyingBall = queue.shift();
+  if (!flyingBall) { $('close').textContent = 'قفل'; return; }
+  flyingBall.userData.fly = true;
+  setTimeout(() => { $('close').textContent = queue.length ? 'اللي بعدها' : 'قفل'; if (!$('view').open) showWish(flyingBall); }, 1600);
+}
+$('view').addEventListener('close', () => { if (flyingBall) nextLetter(); });
+
+// الحفظ في قاعدة البيانات
+const treeId = new URLSearchParams(location.search).get('t');
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const hashKey = new URLSearchParams(location.hash.slice(1)).get('k');
+if (treeId && hashKey) { store('own:' + treeId, hashKey); history.replaceState(null, '', '?t=' + treeId); }
+const ownerKey = hashKey || store('own:' + treeId) || '', sent = store('sent') || {};
+let info = null;
+const say = m => { $('toast').textContent = m; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 2500); };
+async function api(path, method = 'GET', body, key = ownerKey) {
+  const r = await fetch('/api/' + path, {method, headers: {'x-key': key}, body: body && JSON.stringify(body)});
+  const d = await r.json().catch(() => ({error: 'السيرفر مش بيرد'}));
+  if (!r.ok || d.error) throw new Error(d.error);
+  return d;
+}
+async function load() {
+  info = await api('trees/' + treeId);
+  $('title').textContent = info.name;
+  balls.splice(0).forEach(b => tree.remove(b));
+  info.letters.forEach(l => {
+    const own = sent[l.id] || {};
+    addBall(l.name || own.name || '✉', l.body || own.body || '', l.color, false, !!own.key);
+    balls[balls.length - 1].userData.id = l.id;
+  });
+}
+showWish = ball => {
+  current = ball; const u = ball.userData, mine = sent[u.id] && Date.now() < info.unlock;
+  $('who').textContent = u.name;
+  $('text').textContent = u.wish || 'مقفولة لحد الساعة 12';
+  $('edit').hidden = !mine; $('del').hidden = !(mine || info.owner);
+  if (!$('view').open) $('view').showModal();
+};
+$('save').onclick = async () => {
+  const name = $('anon').checked ? 'مجهول' : $('name').value.trim() || 'مجهول', body = $('wish').value.trim();
+  if (!body) return $('wish').focus();
+  $('save').disabled = true;
+  try {
+    if (editing) {
+      const id = editing.userData.id;
+      await api('letters/' + id, 'PUT', {name, body, color}, sent[id].key);
+      sent[id] = {key: sent[id].key, name, body};
+    } else {
+      const d = await api('trees/' + treeId + '/letters', 'POST', {name, body, color});
+      sent[d.id] = {key: d.key, name, body};
+    }
+    store('sent', sent); $('form').close(); say('رسالتك طارت للشجرة ✨'); await load(); if (!editing) setTimeout(() => $('ask').showModal(), 1800);
+  } catch (e) { say(e.message); }
+  $('save').disabled = false;
+};
+$('del').onclick = async () => {
+  if (!confirm('تمسح الرسالة؟')) return;
+  const ball = current, id = ball.userData.id;
+  try { await api('letters/' + id, 'DELETE', null, info.owner ? ownerKey : sent[id].key); } catch (e) { return say(e.message); }
+  tree.remove(ball); balls.splice(balls.indexOf(ball), 1); $('view').close();
+};
+$('mine').onclick = async () => {
+  if (store('mine')) return location.assign('/?t=' + store('mine'));
+  const name = prompt('اسم شجرتك؟');
+  if (!name) return;
+  try {
+    const d = await api('trees', 'POST', {name, unlock: new Date(2027, 0, 1).getTime()});
+    store('own:' + d.id, d.key); store('mine', d.id);
+    location.href = '/?t=' + d.id + '&new=1';
+  } catch (e) { say(e.message); }
+};
+open = () => {
+  opened = true; $('sub').textContent = 'كل سنة وإنت طيب!';
+  $('big').textContent = '2027'; setTimeout(() => $('big').textContent = '', 4000);
+  let n = 0; const timerId = setInterval(() => { firework(); if (++n > 25) clearInterval(timerId); }, 300);
+  if (info && info.owner) setTimeout(reveal, 4500);
+};
+async function reveal() {
+  try { await load(); } catch {}
+  if (info.letters.length && !info.letters[0].body) return setTimeout(reveal, 5000);
+  queue = [...balls]; nextLetter();
+}
+$('share').onclick = () => navigator.share ? navigator.share({url: SHARE_URL, text: 'ابعتلي رسالة على شجرتي 🎄'}).catch(() => {}) : prompt('انسخ اللينك', SHARE_URL);
+$('myurl').hidden = !ownerKey;
+$('myurl').onclick = () => prompt('احفظه وماتبعتوش لحد', SHARE_URL + '#k=' + ownerKey);
+(async () => {
+  const line = document.querySelector('#intro p');
+  if (!treeId) {
+    if (store('mine')) return location.replace('/?t=' + store('mine'));
+    line.textContent = 'اعمل شجرتك وابعت لينكها لصحابك';
+    $('enter').textContent = 'اعمل شجرتي'; $('enter').onclick = $('mine').onclick;
+    return;
+  }
+  try {
+    await load();
+    line.textContent = info.owner ? 'رسايلك مستنياك لحد الساعة 12' : 'سيب رسالة لصاحب الشجرة';
+    $('mine').hidden = info.owner; $('add').hidden = info.owner; $('copy').hidden = !info.owner;
+    if (info.owner && location.search.includes('new=1')) { $('link').value = SHARE_URL; $('done').showModal(); history.replaceState(null, '', '?t=' + treeId); }
+    if (info.owner) { target = info.unlock; opened = false; }
+  } catch (e) { line.textContent = e.message; }
+})();
+const copy = async (text, btn) => {
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'اتنسخ ✓'; } catch { prompt('انسخ اللينك', text); }
+};
+$('copy').onclick = () => copy(SHARE_URL, $('copy'));
+$('copy2').onclick = () => copy(SHARE_URL, $('copy2'));
+$('secret2').onclick = () => copy(SHARE_URL + '#k=' + ownerKey, $('secret2'));
+$('yes').onclick = () => { $('ask').close(); $('mine').onclick(); };
+</script>
+</body>
+</html>
