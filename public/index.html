@@ -2,6 +2,10 @@
 <html lang="ar">
 <head>
 <meta charset="utf-8">
+<script>
+onerror = (m, f, line) => alert('خطأ: ' + m + ' (سطر ' + line + ')');
+addEventListener('load', () => { if (!window.BOOTED) alert('الصفحة مااشتغلتش: الملف ناقص أو فيه مكتبة ماحملتش. THREE=' + typeof THREE + ' QR=' + typeof qrcode); });
+</script>
 <title>شجرة رسايلي 🎄</title>
 <meta property="og:title" content="🎄 ابعتلي رسالة على شجرتي">
 <meta property="og:description" content="رسالتك هتتفتح الساعة 12 ليلة رأس السنة ✨">
@@ -53,7 +57,7 @@ dialog button{color:#3b2a1a;background:transparent;border-color:#3b2a1a33;margin
 #save{width:100%}
 #text{font:700 24px/1.9 'Aref Ruqaa',serif;margin:10px 0 16px;white-space:pre-wrap;overflow-wrap:anywhere}
 #big{position:fixed;z-index:3;inset:0;display:grid;place-items:center;font:700 clamp(60px,22vw,200px) 'Aref Ruqaa',serif;color:#ffd37a;text-shadow:0 0 40px #ff9d00;pointer-events:none}
-#toast{position:fixed;z-index:4;top:46%;left:50%;translate:-50% 20px;width:max-content;padding:12px 22px;border-radius:30px;background:#ffd37a;color:#1a1300;font-weight:700;opacity:0;pointer-events:none;transition:.4s}
+#toast{position:fixed;z-index:11;top:46%;left:50%;translate:-50% 20px;width:max-content;padding:12px 22px;border-radius:30px;background:#ffd37a;color:#1a1300;font-weight:700;opacity:0;pointer-events:none;transition:.4s}
 #toast.show{opacity:1;translate:-50% 0}
 #intro{position:fixed;z-index:10;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:radial-gradient(circle,#13285ce6,#020617 75%);transition:opacity 1s,visibility 1s}
 #intro.gone{opacity:0;visibility:hidden}
@@ -266,6 +270,11 @@ function tick() {
 }
 setInterval(tick, 250); tick();
 
+// الفورم
+['#c25563','#5b87b8','#c7a15a','#9579b5','#e8dcc3'].forEach((k, i) => {
+  const b = document.createElement('button'); b.style.background = k; b.setAttribute('aria-label', 'لون ' + (i+1));
+  if (!i) b.className = 'on';
+  b.onclick = () => { color = k; [...$('colors').children].forEach(x => x.classList.toggle('on', x === b)); };
   $('colors').append(b);
 });
 function showForm(ball) {
@@ -348,6 +357,26 @@ el.onpointermove = e => {
 el.onpointerup = el.onpointercancel = e => {
   fingers.delete(e.pointerId); pinch = 0;
   if (e.type !== 'pointerup' || !down || down.moved > 6) return;
+  ray.setFromCamera({x: e.clientX/innerWidth*2-1, y: 1-e.clientY/innerHeight*2}, camera);
+  const hit = ray.intersectObjects(balls)[0];
+  if (hit) showWish(hit.object);
+  else if (ray.intersectObject(star).length) { wave = performance.now(); note(1047, 1); }
+};
+el.onwheel = e => zoom(e.deltaY * .01);
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = camera.aspect < .8 ? 65 : 50;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// سانتا والزلاجة
+const santa = new THREE.Group(); santa.scale.setScalar(.6); scene.add(santa);
+const cube = (w,h,l) => new THREE.BoxGeometry(w,h,l), orb = r => new THREE.SphereGeometry(r,10,10);
+[[cube(.7,.35,1.1),'#b3122f',0,0],[cube(.8,.08,1.5),'#e8b84a',-.3,0],[orb(.3),'#c4142f',.42,0],[orb(.17),'#f3c9a5',.8,.03],[orb(.13),'#ffffff',.72,.16],[new THREE.ConeGeometry(.17,.35,10),'#d4152f',1.05,0],[orb(.28),'#7a5230',.4,-.42],[cube(.02,.02,3),'#e8b84a',.1,1.8],[orb(.08),'#ff2a2a',.3,3.82]]
+  .forEach(([geo,k,y,z]) => part(geo, k, 0, y, z, santa));
 [1.5, 2.4, 3.3].forEach(z => { // الغزلان
   part(cube(.25,.28,.55), '#8a5a35', 0, 0, z, santa); part(orb(.15), '#8a5a35', 0, .3, z+.34, santa);
   [-.1,.1].forEach(x => { part(cube(.03,.28,.03), '#e8d3a0', x, .52, z+.32, santa); [-.18,.18].forEach(q => part(cube(.05,.3,.05), '#5a3820', x, -.28, z+q, santa)); });
@@ -429,7 +458,7 @@ let info = null;
 const say = m => { $('toast').textContent = m; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 2500); };
 async function api(path, method = 'GET', body, key = ownerKey) {
   const r = await fetch('/api/' + path, {method, headers: {'x-key': key}, body: body && JSON.stringify(body)});
-  const d = await r.json().catch(() => ({error: 'السيرفر مش بيرد'}));
+  const d = await r.json().catch(() => ({error: 'السيرفر مش بيرد ' + r.status}));
   if (!r.ok || d.error) throw new Error(d.error);
   return d;
 }
@@ -464,7 +493,7 @@ $('save').onclick = async () => {
       sent[d.id] = {key: d.key, name, body};
     }
     store('sent', sent); $('form').close(); say('رسالتك طارت للشجرة ✨'); await load(); if (!editing) setTimeout(() => $('ask').showModal(), 1800);
-  } catch (e) { say(e.message); }
+  } catch (e) { alert('خطأ: ' + e.message); }
   $('save').disabled = false;
 };
 $('del').onclick = async () => {
@@ -481,7 +510,7 @@ $('mine').onclick = async () => {
     const d = await api('trees', 'POST', {name, unlock: new Date(2027, 0, 1).getTime()});
     store('own:' + d.id, d.key); store('mine', d.id);
     location.href = '/?t=' + d.id + '&new=1';
-  } catch (e) { say(e.message); }
+  } catch (e) { alert('خطأ: ' + e.message); }
 };
 open = () => {
   opened = true; $('sub').textContent = 'كل سنة وإنت طيب!';
@@ -520,6 +549,7 @@ $('copy').onclick = () => copy(SHARE_URL, $('copy'));
 $('copy2').onclick = () => copy(SHARE_URL, $('copy2'));
 $('secret2').onclick = () => copy(SHARE_URL + '#k=' + ownerKey, $('secret2'));
 $('yes').onclick = () => { $('ask').close(); $('mine').onclick(); };
+window.BOOTED = true;
 </script>
 </body>
 </html>
